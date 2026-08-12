@@ -81,7 +81,7 @@
      colored audience pill-nav row, and a slim secondary utility nav row ============ */
   header{ position: sticky; top:0; z-index: 50; background: #fff; border-bottom: 1px solid var(--line); }
 
-  .nav-top{ display:flex; align-items:center; justify-content:space-between; gap:1.5rem; padding-block: 1rem .75rem; }
+  .nav-top{ display:flex; align-items:center; justify-content:space-between; gap:1rem; padding-block: 1rem .75rem; flex-wrap:wrap; }
   .logo-row{ display:flex; align-items:center; gap:.7rem; }
   .logo-img{ height:38px; width:auto; display:block; }
   .logo{ font-family: var(--font-display); font-weight:900; font-size:1.4rem; color: var(--navy); display:flex; align-items:center; gap:.5rem; }
@@ -128,7 +128,6 @@
   /* ============ HERO: colored audience-panel grid, matzmichim-style ============ */
   .hero{ background:#fff; }
   .hero-grid{ display:flex; }
-  @media (max-width: 780px){ .hero-grid{ flex-direction:column; } }
   .hero-panel{
     position:relative; display:flex; flex-direction:column; overflow:hidden;
     flex: 1 1 0; transition: flex-grow .5s cubic-bezier(.22,.68,0,1.01);
@@ -155,6 +154,21 @@
   .panel-photo::after{ content:""; position:absolute; inset:0; background: linear-gradient(0deg, rgba(0,0,0,.55), rgba(0,0,0,0) 60%); }
   .panel-photo span{ position:relative; z-index:2; font-size:.75rem; opacity:.85; max-width:20ch; }
   .panel-video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; }
+
+  @media (max-width: 780px){
+    /* Stacking the panels in a column breaks their sizing: with
+       flex-basis:0 + overflow:hidden and no explicit height on the
+       column container, flex items collapse to 0 height (the
+       automatic min-size becomes 0 once overflow isn't visible).
+       Switch to content-based sizing (explicit min-heights) instead
+       of flex-grow distribution once we're stacked. This block must
+       come after the base .hero-panel/.panel-photo rules above so it
+       actually wins the cascade at this breakpoint. */
+    .hero-grid{ flex-direction:column; }
+    .hero-panel{ flex: none; }
+    .panel-photo{ flex: none; min-height: 240px; }
+    .hero-panel.is-active .panel-photo{ min-height: 340px; }
+  }
 
   .wave-divider{ display:block; width:100%; height:auto; margin-top:-2px; }
 
@@ -499,20 +513,43 @@
   // Touch support for the hero audience-panel expand effect: :hover doesn't
   // fire (reliably) on touch devices, so mirror it with a tap-to-expand
   // toggle. Tapping a panel expands it and collapses the others; tapping
-  // outside the panel row collapses whichever one is open.
+  // outside the panel row collapses whichever one is open. We only toggle
+  // on touchend, and only if the finger didn't move much — otherwise every
+  // scroll gesture that starts on a panel (touchstart fires immediately on
+  // touch-down) would expand it and throw off the scroll position.
   const heroPanels = document.querySelectorAll('.hero-panel');
   if (heroPanels.length) {
+    let touchStartX = 0, touchStartY = 0;
+    const TAP_THRESHOLD = 10; // px
+
     heroPanels.forEach(panel => {
       panel.addEventListener('touchstart', (e) => {
+        const t = e.changedTouches[0];
+        touchStartX = t.clientX;
+        touchStartY = t.clientY;
+      }, { passive: true });
+
+      panel.addEventListener('touchend', (e) => {
+        const t = e.changedTouches[0];
+        const moved = Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY);
+        if (moved > TAP_THRESHOLD) return; // was a scroll/swipe, not a tap
         const alreadyActive = panel.classList.contains('is-active');
         heroPanels.forEach(p => p.classList.remove('is-active'));
         if (!alreadyActive) panel.classList.add('is-active');
-      }, { passive: true });
+      });
     });
+    let docTouchX = 0, docTouchY = 0;
     document.addEventListener('touchstart', (e) => {
-      if (!e.target.closest('.hero-panel')) {
-        heroPanels.forEach(p => p.classList.remove('is-active'));
-      }
+      const t = e.changedTouches[0];
+      docTouchX = t.clientX;
+      docTouchY = t.clientY;
+    }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      if (e.target.closest('.hero-panel')) return; // handled by the panel's own listener
+      const t = e.changedTouches[0];
+      const moved = Math.hypot(t.clientX - docTouchX, t.clientY - docTouchY);
+      if (moved > TAP_THRESHOLD) return; // was a scroll/swipe, not a tap
+      heroPanels.forEach(p => p.classList.remove('is-active'));
     }, { passive: true });
   }
 </script>
