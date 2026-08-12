@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מסלול חדש — בונים חוסן ומעצבים דרך</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ---- Design tokens ---- */
+    --navy: #0B2333;
+    --navy-light: #12354B;
+    /* --sky, --teal-light, --green-light are sampled directly from the
+       real logo's blue-to-green wave gradient; --teal/--green are darkened
+       (same hue) for AA text/button contrast on light backgrounds. */
+    --sky: #44A9DD;
+    --teal: #2A796D;
+    --teal-light: #41BCA9;
+    --green: #22814B;
+    --green-light: #3FCD7C;
+    --amber: #E8A33D;
+    --amber-dark: #C9821F;
+    --amber-light: #F0B65C;
+    --cream: #F6F4EE;
+    --ink: #16232A;
+    --ink-soft: #4B5B63;
+    --line: #DCD8CC;
+
+    --font-display: 'Frank Ruhl Libre', serif;
+    --font-body: 'Assistant', sans-serif;
+
+    --step-0: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+    --step-1: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+    --step-2: clamp(1.75rem, 1.5rem + 1.25vw, 2.5rem);
+    --step-3: clamp(2.25rem, 1.8rem + 2.25vw, 3.75rem);
+
+    --radius: 14px;
+    --container: 1220px;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family: var(--font-body);
+    color: var(--ink);
+    background: var(--cream);
+    font-size: var(--step-0);
+    line-height: 1.6;
+  }
+  img, svg{display:block; max-width:100%;}
+  a{color:inherit; text-decoration:none;}
+  ul{list-style:none;}
+  .wrap{max-width: var(--container); margin-inline:auto; padding-inline: clamp(1.25rem, 4vw, 2.5rem);}
+  h1,h2,h3{font-family: var(--font-display); line-height:1.15; font-weight:700;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:.5em;
+    font-size:.8rem; font-weight:700; letter-spacing:.02em;
+    color: var(--teal); text-transform:uppercase;
+  }
+  .eyebrow::before{content:""; width:22px; height:2px; background:var(--amber); display:inline-block;}
+  .btn{
+    display:inline-flex; align-items:center; gap:.5em;
+    padding: .85em 1.6em; border-radius: 999px;
+    font-weight:700; font-size:.95rem;
+    border: 2px solid transparent; cursor:pointer;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover{transform: translateY(-2px);}
+  .btn-amber{ background: var(--amber); color: var(--navy); }
+  .btn-amber:hover{ box-shadow: 0 10px 24px -8px rgba(232,163,61,.6); }
+  .btn-teal{ background: var(--teal); color:#fff; }
+  .btn-teal:hover{ box-shadow: 0 10px 24px -8px rgba(21,122,110,.55); }
+  .btn-white{ background:#fff; color: var(--navy); }
+  .btn-white:hover{ box-shadow: 0 10px 24px -8px rgba(0,0,0,.35); }
+  .btn-outline{ border-color: var(--navy); color: var(--navy); }
+  .btn-sm{ padding:.55em 1.3em; font-size:.85rem; }
+
+  /* ============ HEADER — inspired by matzmichim: donate CTA + logo/badge row,
+     colored audience pill-nav row, and a slim secondary utility nav row ============ */
+  header{ position: sticky; top:0; z-index: 50; background: #fff; border-bottom: 1px solid var(--line); }
+
+  .nav-top{ display:flex; align-items:center; justify-content:space-between; gap:1.5rem; padding-block: 1rem .75rem; }
+  .logo-row{ display:flex; align-items:center; gap:.7rem; }
+  .logo-img{ height:38px; width:auto; display:block; }
+  .logo{ font-family: var(--font-display); font-weight:900; font-size:1.4rem; color: var(--navy); display:flex; align-items:center; gap:.5rem; }
+  .logo span{ color: var(--teal); }
+  .anniv-badge{
+    width:52px; height:52px; border-radius:50%; border:2px solid var(--teal);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-family: var(--font-display); font-weight:900; color: var(--teal); line-height:1;
+  }
+  .anniv-badge small{ font-family: var(--font-body); font-weight:700; font-size:.5rem; color: var(--ink-soft); margin-top:1px; }
+
+  .nav-audience{ display:flex; gap:.6rem; flex-wrap:wrap; padding-block: .6rem; border-top:1px solid var(--line); }
+  .pill-link{
+    padding:.5em 1.1em; border-radius:999px; font-weight:700; font-size:.85rem; color:#fff;
+    transition: filter .15s ease;
+  }
+  .pill-link:hover{ filter: brightness(1.08); }
+  .pill-link.school{ background: var(--teal); }
+  .pill-link.business{ background: var(--amber-dark); }
+  .pill-link.premil{ background: var(--green); }
+
+  .nav-secondary{ display:flex; align-items:center; justify-content:space-between; padding-block:.55rem; border-top:1px solid var(--line); }
+  .nav-secondary .links{ display:flex; gap:1.4rem; font-size:.85rem; font-weight:600; color: var(--ink-soft); }
+  .nav-secondary .links a:hover{ color: var(--teal); }
+  .nav-secondary .search{ color: var(--ink-soft); font-size:.85rem; display:flex; align-items:center; gap:.4rem; }
+  @media (max-width: 780px){ .nav-secondary .links{ display:none; } }
+
+  /* ============ Video hero: full-bleed self-hosted MP4 background ============ */
+  .video-hero{ position:relative; overflow:hidden; min-height: min(80vh, 680px); display:flex; align-items:flex-end; color:#fff; background: var(--navy); }
+  .video-bg{ position:absolute; inset:0; overflow:hidden; }
+  .video-bg video{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  }
+  .video-overlay{
+    position:absolute; inset:0;
+    background: linear-gradient(180deg, rgba(11,35,51,.25) 0%, rgba(11,35,51,.55) 55%, rgba(11,35,51,.92) 100%);
+  }
+  .video-hero-inner{ position:relative; z-index:2; padding-block: clamp(3rem, 9vw, 5.5rem) clamp(3.5rem, 8vw, 5rem); max-width: 60ch; }
+  .video-hero h1{ font-size: var(--step-3); color:#fff; margin-bottom: 1rem; }
+  .video-hero h1 em{ font-style:normal; color: var(--amber); }
+  .video-hero p{ font-size: var(--step-1); color:#D6E1E4; max-width: 46ch; margin-bottom: 1.75rem; }
+  .video-hero-actions{ display:flex; flex-wrap:wrap; gap:1rem; }
+
+  /* ============ HERO: colored audience-panel grid, matzmichim-style ============ */
+  .hero{ background:#fff; }
+  .hero-grid{ display:flex; }
+  @media (max-width: 780px){ .hero-grid{ flex-direction:column; } }
+  .hero-panel{
+    position:relative; display:flex; flex-direction:column; overflow:hidden;
+    flex: 1 1 0; transition: flex-grow .5s cubic-bezier(.22,.68,0,1.01);
+  }
+  .hero-panel:hover, .hero-panel.is-active{ flex-grow: 1.7; }
+  .panel-label{
+    transition: padding-block .5s ease, font-size .5s ease;
+    padding: .9rem 1rem; color:#fff; font-weight:800; font-size: clamp(1rem, 1.6vw, 1.3rem);
+    text-align:center; font-family: var(--font-display);
+  }
+  .hero-panel.school .panel-label{ background: var(--teal); }
+  .hero-panel.business .panel-label{ background: var(--amber-dark); }
+  .hero-panel.premil .panel-label{ background: var(--green); }
+  .hero-panel:hover .panel-label, .hero-panel.is-active .panel-label{ font-size: clamp(1.15rem, 2vw, 1.6rem); }
+  .panel-photo{
+    transition: transform .6s cubic-bezier(.22,.68,0,1.01);
+    flex:1; min-height: 300px; position:relative; overflow:hidden;
+    display:flex; align-items:flex-end; padding:1rem; color:#fff;
+  }
+  .hero-panel:hover .panel-photo, .hero-panel.is-active .panel-photo{ transform: scale(1.09); }
+  .hero-panel.school .panel-photo{ background: linear-gradient(160deg, var(--teal-light), #0d5850); }
+  .hero-panel.business .panel-photo{ background: linear-gradient(160deg, var(--amber-light), var(--amber-dark)); }
+  .hero-panel.premil .panel-photo{ background: linear-gradient(0deg, rgba(0,0,0,.15), rgba(0,0,0,.05)), url('images/premil-bg.jpg') center 30%/cover no-repeat; }
+  .panel-photo::after{ content:""; position:absolute; inset:0; background: linear-gradient(0deg, rgba(0,0,0,.55), rgba(0,0,0,0) 60%); }
+  .panel-photo span{ position:relative; z-index:2; font-size:.75rem; opacity:.85; max-width:20ch; }
+  .panel-video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; }
+
+  .wave-divider{ display:block; width:100%; height:auto; margin-top:-2px; }
+
+  /* ============ Lead banner: gradient + inline form, matzmichim-style ============ */
+  .lead-banner{ background: linear-gradient(100deg, var(--teal-light) 0%, var(--teal) 60%, var(--navy-light) 100%); padding-block: clamp(2.5rem, 5vw, 3.5rem); color:#fff; }
+  .lead-banner h2{ color:#fff; font-size: var(--step-1); text-align:center; margin-bottom: 1.5rem; }
+  form.lead-form{ display:grid; grid-template-columns: repeat(4, 1fr); gap: .85rem; max-width: 980px; margin-inline:auto; }
+  form.lead-form .row-2{ grid-column: 1 / -1; display:grid; grid-template-columns: 1fr 1fr auto; gap: .85rem; }
+  @media (max-width: 860px){ form.lead-form{ grid-template-columns: 1fr 1fr; } form.lead-form .row-2{ grid-template-columns:1fr; } }
+  label{ display:block; font-size:.78rem; font-weight:700; color:#fff; margin-bottom:.3rem; opacity:.9; }
+  input, select{
+    width:100%; padding:.7em .85em; border-radius:8px; border:1px solid transparent;
+    background:#fff; font-family:var(--font-body); font-size:.9rem; color: var(--ink);
+  }
+  input:focus, select:focus{ outline:2px solid var(--amber); outline-offset:1px; }
+  .consent-row{ grid-column: 1 / -1; display:flex; align-items:flex-start; gap:.5em; font-size:.78rem; color:#fff; opacity:.9; margin-top:.4rem; }
+  .consent-row input{ width:auto; margin-top:.2em; }
+  .lead-form .btn{ width:100%; justify-content:center; height:100%; }
+
+  .section-head{ max-width: 60ch; margin-bottom: 2.5rem; }
+  .section-head h2{ font-size: var(--step-2); color: var(--navy); margin-top:.5rem; }
+  .section-head p{ color: var(--ink-soft); margin-top: .75rem; }
+
+  /* ---- Trust strip ---- */
+  .trust{ background:#fff; border-bottom:1px solid var(--line); padding-block: 2rem; }
+  .trust-wrap{ display:flex; justify-content:space-between; gap:2rem; flex-wrap:wrap; }
+  .trust-item{ text-align:center; flex:1; min-width:140px; }
+  .trust-item b{ display:block; font-family: var(--font-display); font-size:1.6rem; color: var(--teal); }
+  .trust-item span{ font-size:.85rem; color: var(--ink-soft); }
+
+  /* ---- Method / values ---- */
+  .method{ background: var(--navy-light); color:#fff; padding-block: clamp(3rem, 6vw, 5rem); }
+  .method .section-head h2{ color:#fff; }
+  .method .section-head p{ color:#B9C7CC; }
+  .method .eyebrow{ color: var(--amber); }
+  .method .eyebrow::before{ background: var(--teal-light); }
+  .value-grid{ display:grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin-top: 1rem; }
+  @media (max-width: 960px){ .value-grid{ grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px){ .value-grid{ grid-template-columns: 1fr; } }
+  .value-card{ border-top: 3px solid var(--amber); padding-top: 1.25rem; }
+  .value-card b{ display:block; font-family: var(--font-display); font-size:1.1rem; margin-bottom:.4rem; }
+  .value-card p{ color:#AAB9BE; font-size:.9rem; }
+
+  /* ---- Programs grid ---- */
+  .programs{ padding-block: clamp(3rem, 6vw, 5rem); }
+  .prog-grid{ display:grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+  @media (max-width: 960px){ .prog-grid{ grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px){ .prog-grid{ grid-template-columns: 1fr; } }
+  .prog-card{ border-radius: var(--radius); overflow:hidden; background:#fff; border:1px solid var(--line); display:flex; flex-direction:column; }
+  .prog-media{ height:130px; background: linear-gradient(135deg, var(--sky), var(--teal-light) 55%, var(--green-light)); display:flex; align-items:center; justify-content:center; color:#fff; font-size:.8rem; opacity:.85; }
+  .prog-body{ padding: 1.25rem; }
+  .prog-body h3{ font-size:1.05rem; color:var(--navy); margin-bottom:.4rem; }
+  .prog-body p{ font-size:.88rem; color: var(--ink-soft); }
+
+  /* ---- Footer ---- */
+  footer{ background: var(--navy); color:#C9D6DA; padding-block: 3rem 1.5rem; }
+  .footer-grid{ display:grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 2rem; margin-bottom: 2rem; }
+  @media (max-width: 860px){ .footer-grid{ grid-template-columns: 1fr 1fr; } }
+  .footer-grid h4{ color:#fff; font-size:.95rem; margin-bottom: .9rem; }
+  .footer-grid ul{ display:flex; flex-direction:column; gap:.55rem; font-size:.88rem; }
+  .footer-grid ul a:hover{ color:#fff; }
+  .footer-logo{ font-family: var(--font-display); font-size:1.3rem; color:#fff; margin-bottom:.75rem; }
+  .footer-bottom{ border-top:1px solid rgba(255,255,255,.12); padding-top:1.25rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem; font-size:.8rem; color:#89999E; }
+
+  .whatsapp-fab{
+    position: fixed; bottom: 24px; left: 24px; z-index: 60;
+    width: 56px; height: 56px; border-radius: 50%;
+    background: #25D366; color:#fff; display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 8px 20px -4px rgba(0,0,0,.35);
+    transition: transform .15s ease;
+  }
+  .whatsapp-fab:hover{ transform: scale(1.06); }
+
+  .reveal{ opacity:0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.is-visible{ opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce){
+    .reveal{ opacity:1; transform:none; transition:none; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav-top">
+    <a href="#lead" class="btn btn-amber btn-sm">לחצו לתרומה</a>
+    <div class="logo-row">
+      <div class="anniv-badge">10<small>שנים</small></div>
+      <img class="logo-img" src="images/logo.png" alt="לוגו מסלול חדש">
+      <div class="logo">מסלול <span>חדש</span></div>
+    </div>
+  </div>
+  <div class="wrap nav-audience">
+    <a href="#audience" class="pill-link school">מסלול חדש בבתי ספר</a>
+    <a href="#audience" class="pill-link business">מסלול חדש בעסקים</a>
+    <a href="#audience" class="pill-link premil">מסלול חדש בהכנה לצבא</a>
+  </div>
+  <div class="wrap nav-secondary">
+    <nav class="links">
+      <a href="#hero">דף הבית</a>
+      <a href="#programs">התוכניות שלנו</a>
+      <a href="#">השיטה שלנו</a>
+      <a href="#">אודות</a>
+      <a href="#lead">צרו קשר</a>
+    </nav>
+    <span class="search">🔍 חיפוש</span>
+  </div>
+</header>
+
+<section class="video-hero" id="hero">
+  <div class="video-bg" aria-hidden="true">
+    <!--
+      זהו קטע מ-12 שניות מהסרטון שהעליתם (עמותת_מסלול_חדש.mp4), חתוך ודחוס,
+      ומוטמע ישירות כאן (base64) כדי שהעמוד יעבוד תמיד בלי תלות בקבצים
+      חיצוניים. בפרויקט אמיתי (למשל ב-Claude Code) עדיף להוציא את זה
+      לקובץ videos/hero-loop.mp4 נפרד — קובץ HTML עם וידאו מוטמע הוא כבד.
+    -->
+    <video autoplay muted loop playsinline poster="images/hero-poster.jpg" aria-hidden="true">
+      <source src="videos/hero-loop.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="video-overlay" aria-hidden="true"></div>
+  <div class="wrap video-hero-inner">
+    <span class="eyebrow" style="color:#fff;">10+ שנות ניסיון בשטח</span>
+    <h1>בונים <em>חוסן</em>,<br>מעצבים דרך</h1>
+    <p>שילוב ייחודי של ספורט אתגרי, פעילות חוץ בית־ספרית וכלים רגשיים מעשיים — לחיזוק החוסן, האקלים החברתי והמנהיגות.</p>
+    <div class="video-hero-actions">
+      <a href="#audience" class="btn btn-white">לכל התוכניות</a>
+      <a href="#lead" class="btn btn-amber">בואו נדבר על התוכנית שלכם</a>
+    </div>
+  </div>
+</section>
+
+<section class="hero" id="audience">
+  <div class="hero-grid">
+    <div class="hero-panel school">
+      <div class="panel-label">מסלול חדש<br>בבתי ספר</div>
+      <div class="panel-photo">
+        <video class="panel-video" autoplay muted loop playsinline poster="images/school-poster.jpg">
+          <source src="videos/school-panel.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+    <div class="hero-panel business">
+      <div class="panel-label">מסלול חדש<br>בעסקים</div>
+      <div class="panel-photo">
+        <video class="panel-video" autoplay muted loop playsinline poster="images/business-poster.jpg">
+          <source src="videos/business-panel.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+    <div class="hero-panel premil">
+      <div class="panel-label">מסלול חדש<br>בהכנה לצבא</div>
+      <div class="panel-photo">
+        <video class="panel-video" autoplay muted loop playsinline poster="images/premil-poster.jpg">
+          <source src="videos/premil-panel.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+  </div>
+</section>
+
+<svg class="wave-divider" viewBox="0 0 1440 50" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="waveGradient" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="var(--sky,#44A9DD)"/>
+      <stop offset="50%" stop-color="var(--teal-light,#41BCA9)"/>
+      <stop offset="100%" stop-color="var(--green-light,#3FCD7C)"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 25 C 240 50, 480 0, 720 15 S 1200 45, 1440 10 L1440 50 L0 50 Z" fill="url(#waveGradient)"/>
+</svg>
+
+<section class="lead-banner reveal" id="lead">
+  <div class="wrap">
+    <h2>מעוניינים לקבל פרטים נוספים ומידע על פעילויות מסלול חדש?</h2>
+    <form class="lead-form" onsubmit="return false;">
+      <div>
+        <label for="fname">שם פרטי</label>
+        <input id="fname" type="text" required>
+      </div>
+      <div>
+        <label for="lname">שם משפחה</label>
+        <input id="lname" type="text" required>
+      </div>
+      <div>
+        <label for="email">מייל</label>
+        <input id="email" type="email" required>
+      </div>
+      <div>
+        <label for="phone">טלפון</label>
+        <input id="phone" type="tel" required>
+      </div>
+      <div class="row-2">
+        <div>
+          <label for="interest">מתעניינ.ת ב</label>
+          <select id="interest">
+            <option>מסלול חדש בבתי ספר</option>
+            <option>מסלול חדש בעסקים</option>
+            <option>מסלול חדש בהכנה לצבא</option>
+          </select>
+        </div>
+        <div>
+          <label for="area">אזור מגורים</label>
+          <select id="area">
+            <option>צפון</option>
+            <option>מרכז</option>
+            <option>שפלה ודרום</option>
+          </select>
+        </div>
+        <div>
+          <label style="visibility:hidden;">שליחה</label>
+          <button type="submit" class="btn btn-white">שליחה</button>
+        </div>
+      </div>
+      <div class="consent-row">
+        <input type="checkbox" id="consent">
+        <label for="consent" style="margin:0; font-weight:400; color:#fff;">אני מאשר/ת קבלת מידע ממסלול חדש. ניתן לבטל את הרישום בכל עת.</label>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="trust">
+  <div class="wrap trust-wrap">
+    <div class="trust-item"><b>140+</b><span>בתי ספר שעבדו איתנו</span></div>
+    <div class="trust-item"><b>50+</b><span>ימי גיבוש לארגונים</span></div>
+    <div class="trust-item"><b>400+</b><span>מסיימי מכינה קדם־צבאית</span></div>
+    <div class="trust-item"><b>10+</b><span>שנות פעילות</span></div>
+  </div>
+</section>
+
+<section class="method reveal">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">השיטה שלנו</span>
+      <h2>ארבעה עקרונות שמניעים כל תוכנית</h2>
+      <p>המתודולוגיה של מסלול חדש משלבת ספורט אתגרי, פעילויות חוץ בית־ספריות (O.D.T) וכלים רגשיים מבוססי מחקר — לשיפור החוסן האישי, האקלים החברתי והמנהיגות בקרב בני נוער.</p>
+    </div>
+    <div class="value-grid">
+      <div class="value-card"><b>העצמה ומנהיגות</b><p>פיתוח תחושת מסוגלות אישית, חיזוק ביטחון עצמי ומיומנויות התמדה, והכשרת מובילי שינוי בתוך הקבוצה.</p></div>
+      <div class="value-card"><b>שיפור האקלים החברתי</b><p>בניית שיתוף פעולה, גיבוש חברתי, הפחתת אלימות וטיפוח תקשורת בין־אישית מכבדת ומעצימה.</p></div>
+      <div class="value-card"><b>למידה חווייתית</b><p>שילוב מדויק בין אתגרים פיזיים משמעותיים בשטח לבין כלים רגשיים ורפלקציה קבוצתית לעיבוד החוויה.</p></div>
+      <div class="value-card"><b>מקצועיות מגובה מחקר</b><p>הנחיה על ידי מאמנים מקצועיים המומחים בחינוך וטיפול, תוך שימוש בכלים פסיכו־חינוכיים מבוססי מחקר בשטח.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="programs reveal" id="programs">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">התוכניות שלנו</span>
+      <h2>מסלולים לבחירה</h2>
+    </div>
+    <div class="prog-grid">
+      <div class="prog-card">
+        <div class="prog-media">[תמונה]</div>
+        <div class="prog-body"><h3>מסלול חדש בטוח</h3><p>מעטפת חדשנית להעצמה אישית ואקלים כיתתי — שילוב ספורט אתגרי, פעילויות חוץ בית־ספריות ורכישת כלים קוגניטיביים והתנהגותיים. שלושה מסלולים לבחירה, בהתאמה לצרכי בית הספר.</p></div>
+      </div>
+      <div class="prog-card">
+        <div class="prog-media">[תמונה]</div>
+        <div class="prog-body"><h3>רצים בטוח</h3><p>בניית נבחרת ריצה מנצחת בבית הספר, וכלים פרקטיים לאורח חיים בריא, פיתוח חוסן פנימי ומנהיגות מעצימה — לחטיבות ותיכונים.</p></div>
+      </div>
+      <div class="prog-card">
+        <div class="prog-media">[תמונה]</div>
+        <div class="prog-body"><h3>צוות אלוש</h3><p>מיזם חברתי־חינוכי ייחודי לתלמידי תיכון ט'–י"ב, המכין בני ובנות נוער לשירות צבאי מלא מוטיבציה — בעקבות דרכו של לוחם שלא היסס לרגע.</p></div>
+      </div>
+      <div class="prog-card">
+        <div class="prog-media">[תמונה]</div>
+        <div class="prog-body"><h3>סדנאות חד־יומיות</h3><p>סדנת גיבוש מעצימה ליום אחד, לבניית קשרים חברתיים חזקים ומתן כלי אבחון מקצועי לצוות החינוכי — מתאימה לפתיחת או סיום שנת הלימודים.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo" style="display:flex; align-items:center; gap:.6rem;"><img src="images/logo.png" alt="לוגו מסלול חדש" style="height:28px; width:auto; filter:brightness(0) invert(1);">מסלול חדש</div>
+        <p style="max-width:32ch; font-size:.88rem;">[משפט קצר על הארגון — עמותה רשומה לחוסן והעצמה לבני נוער.]</p>
+      </div>
+      <div>
+        <h4>ניווט</h4>
+        <ul>
+          <li><a href="#audience">בתי ספר</a></li>
+          <li><a href="#audience">עסקים</a></li>
+          <li><a href="#audience">הכנה לצבא</a></li>
+          <li><a href="#programs">תוכניות</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>הארגון</h4>
+        <ul>
+          <li><a href="#">אודות</a></li>
+          <li><a href="#">שקיפות</a></li>
+          <li><a href="#">דרושים</a></li>
+          <li><a href="#lead">צור קשר</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>יצירת קשר</h4>
+        <ul>
+          <li>רולי: 054-422-1337</li>
+          <li>054-422-5112</li>
+          <li>[כתובת]</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 מסלול חדש. כל הזכויות שמורות.</span>
+      <span>עמותה רשומה מס׳ [ח.פ]</span>
+    </div>
+  </div>
+</footer>
+
+<a class="whatsapp-fab" href="https://wa.me/972544221337" aria-label="דברו איתנו בוואטסאפ" target="_blank" rel="noopener">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.39 1.26 4.81L2 22l5.42-1.42a9.87 9.87 0 0 0 4.62 1.18h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2Zm0 18.02h-.01a8.1 8.1 0 0 1-4.13-1.13l-.3-.18-3.07.8.82-2.99-.2-.31a8.07 8.07 0 0 1-1.24-4.3c0-4.47 3.64-8.1 8.13-8.1 2.17 0 4.2.84 5.74 2.38a8.07 8.07 0 0 1 2.38 5.73c0 4.47-3.64 8.1-8.12 8.1Zm4.46-6.07c-.24-.12-1.44-.71-1.66-.79-.22-.08-.39-.12-.55.12-.16.24-.63.79-.78.95-.14.16-.29.18-.53.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.35-1.67-.14-.24-.02-.37.11-.49.11-.11.24-.29.36-.43.12-.14.16-.24.24-.4.08-.16.04-.31-.02-.43-.06-.12-.55-1.32-.75-1.81-.2-.48-.4-.41-.55-.42-.14-.01-.31-.01-.47-.01-.16 0-.43.06-.65.31-.22.24-.86.84-.86 2.04 0 1.2.88 2.36 1 2.52.12.16 1.73 2.64 4.19 3.7.59.25 1.05.4 1.4.51.59.19 1.13.16 1.55.1.47-.07 1.44-.59 1.65-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.46-.28Z"/>
+  </svg>
+</a>
+
+<script>
+  const els = document.querySelectorAll('.reveal');
+  // Force-start all background videos on load — some browsers delay/pause
+  // autoplay for data-URI or off-screen video until an explicit play() call.
+  document.querySelectorAll('video[autoplay]').forEach(v => {
+    v.muted = true;
+    const tryPlay = () => v.play().catch(() => {});
+    if (v.readyState >= 2) tryPlay();
+    else v.addEventListener('loadeddata', tryPlay, { once: true });
+    // also retry on first user interaction, in case autoplay is blocked outright
+    ['click','touchstart','scroll'].forEach(evt =>
+      document.addEventListener(evt, tryPlay, { once: true, passive: true })
+    );
+  });
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('is-visible'); io.unobserve(e.target); } });
+  }, { threshold: .15 });
+  els.forEach(el=> io.observe(el));
+
+  // Touch support for the hero audience-panel expand effect: :hover doesn't
+  // fire (reliably) on touch devices, so mirror it with a tap-to-expand
+  // toggle. Tapping a panel expands it and collapses the others; tapping
+  // outside the panel row collapses whichever one is open.
+  const heroPanels = document.querySelectorAll('.hero-panel');
+  if (heroPanels.length) {
+    heroPanels.forEach(panel => {
+      panel.addEventListener('touchstart', (e) => {
+        const alreadyActive = panel.classList.contains('is-active');
+        heroPanels.forEach(p => p.classList.remove('is-active'));
+        if (!alreadyActive) panel.classList.add('is-active');
+      }, { passive: true });
+    });
+    document.addEventListener('touchstart', (e) => {
+      if (!e.target.closest('.hero-panel')) {
+        heroPanels.forEach(p => p.classList.remove('is-active'));
+      }
+    }, { passive: true });
+  }
+</script>
+
+</body>
+</html>
